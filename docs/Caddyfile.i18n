@@ -1,0 +1,57 @@
+(i18n) {
+	# robots.txt (snippet robots) prints this line: the translated pages are listed there
+	vars pg_robots_sitemap "Sitemap: https://{host}/sitemap-i18n.xml"
+	@pg_prefixed {
+		path_regexp ^/(en|zh|ru|fr)(/.*)?$
+		not header X-Polyglot *
+	}
+	handle @pg_prefixed {
+		reverse_proxy polyglot_container:8090
+	}
+	@pg_internal {
+		path /_polyglot/*
+		not header X-Polyglot *
+	}
+	handle @pg_internal {
+		reverse_proxy polyglot_container:8090
+	}
+	handle /sitemap-i18n.xml {
+		rewrite * /_polyglot/sitemap.xml
+		reverse_proxy polyglot_container:8090
+	}
+	# First visit of a human whose browser is not in French: send them to their language.
+	# Bots send no Accept-Language and keep the French page. `redir` runs before any `handle` of the site.
+	@pg_zh {
+		method GET
+		not path *.* /api* /static* /admin* /_polyglot/* /blog*
+		not path_regexp ^/(en|zh|ru|fr)(/|$)
+		not header Cookie *lang=*
+		not header X-Polyglot *
+		header_regexp Accept-Language ^zh
+	}
+	@pg_ru {
+		method GET
+		not path *.* /api* /static* /admin* /_polyglot/* /blog*
+		not path_regexp ^/(en|zh|ru|fr)(/|$)
+		not header Cookie *lang=*
+		not header X-Polyglot *
+		header_regexp Accept-Language ^ru
+	}
+	@pg_en {
+		method GET
+		not path *.* /api* /static* /admin* /_polyglot/* /blog*
+		not path_regexp ^/(en|zh|ru|fr)(/|$)
+		not header Cookie *lang=*
+		not header X-Polyglot *
+		header_regexp Accept-Language ^([^f]|f[^r])
+		not header_regexp Accept-Language ^(zh|ru)
+	}
+	redir @pg_zh /zh{uri} 302
+	redir @pg_ru /ru{uri} 302
+	redir @pg_en /en{uri} 302
+	@pg_html {
+		not path *.*
+		not path_regexp ^/(en|zh|ru|fr)(/|$)
+	}
+	header @pg_html +Link "<https://{host}{path}>; rel=\"alternate\"; hreflang=\"fr\", <https://{host}{path}>; rel=\"alternate\"; hreflang=\"x-default\", <https://{host}/en{path}>; rel=\"alternate\"; hreflang=\"en\", <https://{host}/zh{path}>; rel=\"alternate\"; hreflang=\"zh\", <https://{host}/ru{path}>; rel=\"alternate\"; hreflang=\"ru\""
+}

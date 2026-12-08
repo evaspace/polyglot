@@ -1,0 +1,41 @@
+"""client.js in a real headless Chromium (Playwright's build, already on the host)."""
+import asyncio
+import glob
+from pathlib import Path
+
+import pytest
+from aiohttp import web
+
+from polyglot.proxy import make_app
+from polyglot.sites import Sites
+from polyglot.store import Store
+
+CHROME = sorted(glob.glob(str(Path.home() / ".cache/ms-playwright/chromium_headless_shell-*/*/chrome-headless-shell")))
+DYN = ('<html lang="fr"><body><p>Statique</p><div id="x"></div><code>Bonjour</code><script>'
+       'setTimeout(function(){document.getElementById("x").innerHTML="<p> Bonjour </p><p>Inconnu</p>"},500)'
+       '</script></body></html>')
+
+
+@pytest.mark.skipif(not CHROME, reason="no headless chromium")
+async def test_dynamic_text_translated(aiohttp_server, tmp_path):
+    async def page(request):
+        return web.Response(text=DYN, content_type="text/html")
+    up = web.Application()
+    up.router.add_get("/dyn", page)
+    upstream = await aiohttp_server(up)
+
+    store = Store(str(tmp_path / "db"), str(tmp_path / "o"), str(tmp_path / "g"))
+    store.save("en", {"Bonjour": "Hello", "Statique": "Static"})
+    (tmp_path / "s.toml").write_text('["127.0.0.1"]\nsource = "fr"\n')
+    app = make_app(store, Sites(str(tmp_path / "s.toml")), ["en"],
+                   base_url=lambda h: str(upstream.make_url("")).rstrip("/"))
+    proxy = await aiohttp_server(app)
+
+    proc = await asyncio.create_subprocess_exec(
+        CHROME[-1], "--no-sandbox", "--disable-gpu", "--virtual-time-budget=4000", "--dump-dom",
+        str(proxy.make_url("/en/dyn")), stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL)
+    dom = (await asyncio.wait_for(proc.communicate(), 30))[0].decode()
+    assert "<p>Static</p>" in dom            # server side
+    assert "<p> Hello </p>" in dom           # client side, whitespace kept
+    assert "<code>Bonjour</code>" in dom     # never-translate element
+    assert store.pending("en", 9) == ["Inconnu"]

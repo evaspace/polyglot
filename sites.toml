@@ -1,0 +1,107 @@
+# One table per host served through polyglot. Keys:
+#   source           language the site is written in (fr or en)
+#   exclude          path prefixes never translated (302 back to the source URL)
+#   private_cookies  cookies meaning "logged in": such requests never send strings to the translator
+#   names            regex on the path; first group = slug of the name the page is about (kept as is in every text)
+#   queue            false = only use existing translations (nothing new sent out)
+
+["fusee.pierref.eu"]
+source = "fr"
+
+["penforge.pierref.eu"]
+source = "fr"
+
+["fluide.pierref.eu"]
+source = "fr"
+
+["tonprenom.pierref.eu"]
+source = "fr"
+names = '^/(?:prenom|animaux/nom|monde/asie/nom|monde/(?!asie/)[^/]+)/([^/]+)/?$|^/#([^/]+)$'
+
+["pepexator.pierref.eu"]
+source = "en"
+# /blog is written in French: not translated
+exclude = ["/admin", "/api", "/oauth", "/logout", "/blog"]
+private_cookies = ["session", "remember_token"]
+
+["creepita.pierref.eu"]
+source = "fr"
+exclude = ["/admin", "/api", "/oauth", "/logout"]
+private_cookies = ["session", "remember_token"]
+
+["humanizator.pierref.eu"]
+source = "fr"
+exclude = ["/admin", "/api", "/oauth", "/logout"]
+private_cookies = ["session", "remember_token"]
+
+["musicator.pierref.eu"]
+source = "fr"
+exclude = ["/admin", "/api", "/oauth", "/logout"]
+private_cookies = ["session", "remember_token"]
+
+["focusator.pierref.eu"]
+source = "fr"
+exclude = ["/admin", "/api", "/oauth", "/logout"]
+private_cookies = ["session", "remember_token"]
+
+["streetsrace.pierref.eu"]
+source = "fr"
+exclude = ["/admin", "/api", "/oauth", "/logout"]
+private_cookies = ["session", "remember_token"]
+
+["matchshot.pierref.eu"]
+source = "fr"
+exclude = ["/admin", "/api", "/oauth", "/logout"]
+private_cookies = ["session", "remember_token"]
+
+["mapsator.pierref.eu"]
+source = "en"
+exclude = ["/admin", "/api", "/oauth", "/logout"]
+private_cookies = ["session", "remember_token"]
+
+["larchitect.pierref.eu"]
+source = "en"
+# /blog is written in French: not translated
+exclude = ["/admin", "/api", "/oauth", "/logout", "/blog"]
+private_cookies = ["session", "remember_token"]
+
+["sharator.pierref.eu"]
+source = "fr"
+exclude = ["/admin", "/api", "/oauth", "/logout"]
+private_cookies = ["session", "remember_token"]
+
+["lbcstudio.pierref.eu"]
+source = "fr"
+exclude = ["/admin", "/api", "/oauth", "/logout"]
+private_cookies = ["session", "remember_token"]
+
+["auriga2google.pierref.eu"]
+source = "fr"
+exclude = ["/admin", "/api", "/auth", "/oauth", "/logout"]
+private_cookies = ["session", "remember_token"]
+
+["epitadoomscrolling.pierref.eu"]
+source = "fr"
+exclude = ["/admin", "/api", "/oauth", "/logout"]
+private_cookies = ["session", "remember_token"]
+
+# cwl.pierref.eu: French only since 2026-11-25 (owner request), i18n removed from its Caddy block
+#["cwl.pierref.eu"]
+#source = "fr"
+#exclude = ["/admin", "/api", "/oauth", "/logout"]
+#private_cookies = ["session", "remember_token"]
+
+["dodomailator.pierref.eu"]
+source = "fr"
+exclude = ["/admin", "/api", "/oauth", "/logout"]
+private_cookies = ["session", "remember_token"]
+
+["mailer.pierref.eu"]
+source = "fr"
+exclude = ["/admin", "/api", "/oauth", "/logout"]
+private_cookies = ["session", "remember_token"]
+
+["suitme.pierref.eu"]
+source = "en"
+# /blog is written in French: not translated
+exclude = ["/api", "/_next", "/blog"]

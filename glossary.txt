@@ -1,0 +1,434 @@
+# Never translated (exact match on a whole text node). One term per line.
+Morgan Pierrefeu
+PIERREFEU
+Amagachi
+amagachi
+AMAGACHI
+Analytics
+analytics
+ANALYTICS
+Anti-Ban
+anti-ban
+ANTI-BAN
+Architecture
+architecture
+ARCHITECTURE
+Arduino
+arduino
+ARDUINO
+AURIGA2GOOGLE
+auriga2google
+Auto-Entrepreneur
+auto-entrepreneur
+AUTO-ENTREPRENEUR
+Automation
+automation
+AUTOMATION
+Automobile
+automobile
+AUTOMOBILE
+B2B
+b2b
+Bash
+bash
+BASH
+BeautifulSoup
+beautifulsoup
+BEAUTIFULSOUP
+Business
+business
+BUSINESS
+C
+c
+C++
+c++
+Calculateur ROI
+calculateur roi
+CALCULATEUR ROI
+Cartographie
+cartographie
+CARTOGRAPHIE
+Claude
+claude
+CLAUDE
+CLEANING WINDOWS
+cleaning windows
+Clustering
+clustering
+CLUSTERING
+Computer Vision
+computer vision
+COMPUTER VISION
+CREEPITA
+creepita
+Data Viz
+data viz
+DATA VIZ
+DevOps
+devops
+DEVOPS
+Discord
+discord
+DISCORD
+Discord API
+discord api
+DISCORD API
+Docker
+docker
+DOCKER
+Documentation
+documentation
+DOCUMENTATION
+EdTech
+edtech
+EDTECH
+Emailing
+emailing
+EMAILING
+EPITA
+epita
+Epita Doomscrolling
+epita doomscrolling
+EPITA DOOMSCROLLING
+Equity
+equity
+EQUITY
+ESP32
+esp32
+ESP32-C3
+esp32-c3
+Esports
+esports
+ESPORTS
+FastAPI
+fastapi
+FASTAPI
+Finances
+finances
+FINANCES
+Flashcards
+flashcards
+FLASHCARDS
+Flask
+flask
+FLASK
+FLUIDE ESP32
+fluide esp32
+Focusator
+focusator
+FOCUSATOR
+FUSÉE
+fusée
+G-code
+g-code
+G-CODE
+Gamification
+gamification
+GAMIFICATION
+Gaming
+gaming
+GAMING
+Gemini
+gemini
+GEMINI
+GeoPandas
+geopandas
+GEOPANDAS
+Git
+git
+GIT
+GitHub
+github
+GITHUB
+GPS
+gps
+Groq
+groq
+GROQ
+HUMANIZATOR
+humanizator
+IA
+ia
+IA Builder
+ia builder
+IA BUILDER
+iCalendar
+icalendar
+ICALENDAR
+Impression 3D
+impression 3d
+IMPRESSION 3D
+Imprimante 3D
+imprimante 3d
+IMPRIMANTE 3D
+INSEE
+insee
+JavaScript
+javascript
+JAVASCRIPT
+JEUDI
+jeudi
+KaTeX
+katex
+KATEX
+Klipper
+klipper
+KLIPPER
+Larchitect Lab
+larchitect lab
+LARCHITECT LAB
+LaTeX
+latex
+LATEX
+LBC Studio
+lbc studio
+LBC STUDIO
+Leaflet
+leaflet
+LEAFLET
+Leboncoin
+leboncoin
+LEBONCOIN
+LegalTech
+legaltech
+LEGALTECH
+Linux
+linux
+LINUX
+MAILER PRO (GRATUIT)
+mailer pro (gratuit)
+Marlin
+marlin
+MARLIN
+MATCHSHOT
+matchshot
+Maths
+maths
+MATHS
+MCP
+mcp
+Mindmap
+mindmap
+MINDMAP
+Mistral AI
+mistral ai
+MISTRAL AI
+MPU6050
+mpu6050
+Multijoueur
+multijoueur
+MULTIJOUEUR
+MUSICATOR
+musicator
+Musique
+musique
+MUSIQUE
+Nginx
+nginx
+NGINX
+NLP
+nlp
+OAuth2
+oauth2
+OAUTH2
+OLED
+oled
+Open Data
+open data
+OPEN DATA
+OpenCV
+opencv
+OPENCV
+Operations
+operations
+OPERATIONS
+OPTICARS
+opticars
+OSMnx
+osmnx
+OSMNX
+Pandas
+pandas
+PANDAS
+PENFORGE
+penforge
+PEPEXATOR
+pepexator
+Performance
+performance
+PERFORMANCE
+Pixel Art
+pixel art
+PIXEL ART
+Playlists
+playlists
+PLAYLISTS
+POO
+poo
+PostgreSQL
+postgresql
+POSTGRESQL
+PowerShell
+powershell
+POWERSHELL
+Pro
+pro
+PRO
+Productivité
+productivité
+PRODUCTIVITÉ
+Propulsion
+propulsion
+PROPULSION
+PWA
+pwa
+Pygame
+pygame
+PYGAME
+Python
+python
+PYTHON
+QCM
+qcm
+Redis
+redis
+REDIS
+Rentabilité
+rentabilité
+RENTABILITÉ
+Réseau
+réseau
+RÉSEAU
+SaaS
+saas
+SAAS
+Scraping
+scraping
+SCRAPING
+SEO
+seo
+SHARATOR
+sharator
+Simulation
+simulation
+SIMULATION
+Slicing Pie
+slicing pie
+SLICING PIE
+Spaced Repetition
+spaced repetition
+SPACED REPETITION
+SQL
+sql
+SQLAlchemy
+sqlalchemy
+SQLALCHEMY
+SQLite
+sqlite
+SQLITE
+Stage 1
+stage 1
+STAGE 1
+STREETSRACE
+streetsrace
+Stripe
+stripe
+STRIPE
+Sync
+sync
+SYNC
+Tailwind
+tailwind
+TAILWIND
+Text Generation
+text generation
+TEXT GENERATION
+TF-IDF
+tf-idf
+TikTok
+tiktok
+TIKTOK
+TONPRÉNOM
+tonprénom
+Touge
+touge
+TOUGE
+Vinted
+vinted
+VINTED
+Vision IA
+vision ia
+VISION IA
+WebSockets
+websockets
+WEBSOCKETS
+YouTube
+youtube
+YOUTUBE
+yt-dlp
+YT-DLP
+
+# Proper nouns: a leading "@" also keeps the name verbatim inside longer sentences.
+@Morgan Pierrefeu
+@Pierrefeu
+@EPITA
+@Epita
+@Opticars
+@OptiCars
+@Tonprenom
+@TonPrénom
+@Sharator
+@Mapsator
+@GridScore
+@Penforge
+@PenForge
+@Humanizator
+@Musicator
+@Focusator
+@Matchshot
+@MatchShot
+@Pepexator
+@Creepita
+@Streetsrace
+@StreetsRace
+@Auriga2Google
+@Auriga
+@Larchitect
+@LBC Studio
+@Epita Doomscrolling
+@EpitaDoomscrolling
+@Nexus Mail
+@AutoTriage
+@Slicing Pie
+@pierref.eu
+@GitHub
+@LinkedIn
+@INSEE
+@Planète Sciences
+@KNO3
+@ESP32
+@G-code
+@IndexNow
+@OpenStreetMap
+@Leboncoin
+@Vinted
+@Discord
+@TikTok
+@Google Calendar
+@PEPEXATOR
+@LARCHITECT
+@MAPSATOR
+@OPTICARS
+@MATCHSHOT
+@PENFORGE
+@MUSICATOR
+@HUMANIZATOR
+@SHARATOR
+@CREEPITA
+@FOCUSATOR
+@STREETSRACE
+@AURIGA2GOOGLE
+@TONPRENOM
+@GRIDSCORE
+@Tonprénom
+@tonprénom

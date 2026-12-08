@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fusées amateur : plans, simulateur, construction</title>
+<meta name="description" content="Deux fusées amateur en construction, leurs plans et un simulateur qui déduit poussée, Isp et hauteur du mélange et de la masse de propergol.">
+<meta name="theme-color" content="#1b3a72">
+<link rel="alternate" hreflang="fr" href="https://fusee.pierref.eu/">
+<link rel="alternate" hreflang="en" href="https://fusee.pierref.eu/en/">
+<link rel="alternate" hreflang="x-default" href="https://fusee.pierref.eu/">
+<link rel="canonical" href="https://fusee.pierref.eu/">
+<script>try{var l=localStorage.getItem('lang')||(/^fr/i.test((navigator.languages&&navigator.languages[0])||navigator.language||'fr')?'fr':'en');if(l==='en')location.replace('en/'+location.hash)}catch(e){}</script>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/chrome.css">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/future.css">
+<link rel="stylesheet" href="css/fx.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZK655F8T1W"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-ZK655F8T1W');</script>
+<script defer src="js/motion.js"></script>
+<script defer src="js/fx.js"></script>
+</head>
+<body class="hp">
+<header class="top"><div class="cw"><a class="brand" href="./">Fusée<b>.</b></a><nav aria-label="Pages"><a href="fusee-1/">Fusée 1</a><a href="fusee-2/">Fusée 2</a><a href="simulateur/">Simulateur</a><a href="peinture/">Peinture</a><a href="blog/">Blog</a><a class="lang" href="en/" hreflang="en" lang="en" onclick="try{localStorage.setItem('lang','en')}catch(e){}">EN</a></nav></div></header>
+<main>
+<section class="slate hero2">
+ <div class="hero2-text stack">
+  <h1>Fusées amateur, du plan au vol</h1>
+  <p class="lead">Deux fusées en construction, leurs plans, et un simulateur qui calcule la poussée à partir de ce que tu mets dans le moteur.</p>
+  <div class="btns" style="margin-top:28px"><a class="btn" href="#fusees">Choisir une fusée</a><a class="btn alt" href="simulateur/">Ouvrir le simulateur</a></div>
+ </div>
+ <figure class="hero2-pic">
+  <img class="hero-photo" src="img/atelier.jpg" width="1920" height="1337" alt="Grande fusée amateur bleue et noire en cours de montage dans un atelier encombré">
+  <figcaption class="cap">Atelier de construction d’une grande fusée amateur. Photo : <a href="https://commons.wikimedia.org/wiki/File:Is_that_a_rocket_in_your_garage%3F_(4477406692).jpg">Steve Jurvetson</a>, <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a>. Ce n’est pas une de nos fusées.</figcaption>
+ </figure>
+</section>
+<div class="pub"><div class="wrap"><p>Ce site est public : tout le monde voit l’avancement et peut utiliser le simulateur. Les réglages affichés sont des exemples, à remplacer par les tiens.</p></div></div>
+
+<section class="field" id="fusees" aria-labelledby="h-pick">
+ <div class="wrap">
+  <h2 id="h-pick">Quelle fusée ?</h2>
+  <div class="pick">
+   <a class="rk r1" href="fusee-1/">
+    <div class="rk-pic" aria-hidden="true">
+     <svg viewBox="0 0 120 330" role="img" aria-label="Silhouette de la fusée 1"><path d="M60 8 C52 60 44 120 45 150 L75 150 C76 120 68 60 60 8Z" class="o t-skin"/><rect x="45" y="150" width="30" height="170" class="o t-body"/><rect x="46" y="150" width="28" height="30" class="o t-coupler"/><polygon points="45,260 20,320 45,320" class="o t-fin"/><polygon points="75,260 100,320 75,320" class="o t-fin"/><rect x="52" y="250" width="16" height="70" class="o t-prop"/></svg>
+    </div>
+    <div class="rk-txt">
+     <h3>Fusée 1, mécanique</h3>
+     <p>Aucune électronique : un retard et une charge d’éjection dans le moteur ouvrent le parachute.</p>
+     <dl><dt>Longueur</dt><dd>88 cm, tube PVC Ø 50</dd><dt>Moteur</dt><dd>Ø 25, acier, 80 à 160 N·s</dd><dt>Hauteur visée</dt><dd>1 000 à 2 000 m</dd></dl>
+     <span class="go">Voir le plan et les guides</span>
+    </div>
+   </a>
+   <a class="rk r2" href="fusee-2/">
+    <div class="rk-pic" aria-hidden="true"><svg id="mini2" role="img" aria-label="Silhouette de la fusée 2"></svg></div>
+    <div class="rk-txt">
+     <h3>Fusée 2, électronique</h3>
+     <p>ESP32, accéléromètre et baromètre décident du déploiement. Un servo libère les trois parties.</p>
+     <dl><dt>Longueur</dt><dd id="r2-len">89 cm, tubes PVC Ø 50</dd><dt>Moteur</dt><dd id="r2-mot">classe I, grain de 38 cm³</dd><dt>Hauteur calculée</dt><dd id="r2-apo">environ 2 000 m</dd></dl>
+     <span class="go">Voir le plan modulable</span>
+    </div>
+   </a>
+  </div>
+ </div>
+</section>
+
+<section class="panel" aria-labelledby="h-sim">
+ <img src="img/parachute.jpg" width="1280" height="960" loading="lazy" alt="Fusée posée sur un lac asséché après le vol, parachute vert étalé à côté">
+ <div class="wrap">
+  <div class="stack">
+   <h2 id="h-sim">Le simulateur déduit tout seul</h2>
+   <p>Tu ne connais pas l’impulsion spécifique, la durée de poussée ou le coefficient de traînée. Tu n’as pas à les connaître.</p>
+   <p>Tu entres le mélange, la masse de propergol et la disposition du grain. Le site calcule la densité, la vitesse de combustion, la pression, la poussée, l’Isp, la durée de poussée, le Cd, la hauteur et le déploiement du parachute. Le résultat est un ordre de grandeur : les tirs réels le corrigent.</p>
+   <div class="btns" style="margin-top:24px"><a class="btn" href="simulateur/">Simuler un vol</a></div>
+  </div>
+ </div>
+ <p class="cap">Fin de vol sur un lac asséché : corps, ogive et parachute reliés par une sangle. Photo : <a href="https://commons.wikimedia.org/wiki/File:Easy_Recovery_on_the_Playa_(47616148).jpg">jurvetson</a>, <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a>.</p>
+</section>
+
+<section class="panel right" aria-labelledby="h-build">
+ <img src="img/impression3d.jpg" width="1280" height="960" loading="lazy" alt="Bobine de filament noir sur une imprimante 3D">
+ <div class="wrap">
+  <div class="stack">
+   <h2 id="h-build">La construction, étape par étape</h2>
+   <p>Les tubes sont en PVC Ø 50. Les raccords, le support d’électronique et les ailerons sont imprimés en PETG.</p>
+   <ul class="jumps">
+    <li><a href="fusee-2/#h-sep">Jonction et séparation des trois parties</a></li>
+    <li><a href="fusee-2/#h-elec">Électronique et moment du déclenchement</a></li>
+    <li><a href="peinture/">Peinture, aperçu des couleurs et masse ajoutée</a></li>
+    <li><a href="fusee-1/doc.html">Guide de la fusée 1</a></li>
+   </ul>
+  </div>
+ </div>
+ <p class="cap">Une bobine de filament d’imprimante 3D. Photo : <a href="https://commons.wikimedia.org/wiki/File:Split_filament_spool_holder_for_MakerBot_Replicator_3D_printer_-_8640983874.jpg">Creative Tools</a>, <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a>.</p>
+</section>
+</main>
+<script src="js/core.js"></script><script src="js/plan.js"></script>
+<script>
+(()=>{try{const R=FX.run({}),B=R.B,fr=(v,d=0)=>v.toLocaleString('fr-FR',{maximumFractionDigits:d});
+FXPlan.draw(document.getElementById('mini2'),R,{H:300,labels:false,dims:false});
+document.getElementById('r2-len').textContent=fr(B.Ltot/10)+' cm, tubes PVC Ø '+R.P.bodyOD;
+document.getElementById('r2-mot').textContent='classe '+R.M.letter+', '+fr(R.M.I)+' N·s, '+fr(R.M.g.mass)+' g de propergol';
+document.getElementById('r2-apo').textContent='environ '+fr(Math.round(R.flight.hmax/50)*50)+' m';}catch(e){}})();
+</script>
+
+<footer class="foot">
+<img class="foot-bg" src="img/nuit.jpg" width="1920" height="1280" loading="lazy" alt="Lancement d’une grande fusée au coucher du soleil, nuage de fumée et flamme">
+<div class="foot-in">
+<div class="foot-links"><a href="https://github.com/evaspace" target="_blank" rel="noopener">GitHub</a><a href="https://linkedin.com/in/morgan-pierrefeu" target="_blank" rel="noopener">LinkedIn</a><a href="mailto:morgan@pierref.eu">Email</a><a href="blog/">Blog</a><a href="credits/">Crédits</a></div>
+<div class="pierref-review-widget" data-site="fusee"></div>
+<p class="foot-word" aria-hidden="true">PIERREFEU</p>
+<p class="copy">&copy; 2026 Morgan Pierrefeu. Fusée.</p>
+</div>
+<p class="cap">Photo : <a href="https://commons.wikimedia.org/wiki/File:Artemis_II_-_First_Light.jpg">« Artemis II - First Light »</a>, Andrew Parlette, <a href="https://creativecommons.org/licenses/by/4.0">CC BY 4.0</a>, via Wikimedia Commons. Ce n’est pas une de nos fusées.</p>
+</footer>
+<script src="https://pierref.eu/static/js/pierref-review.js" defer></script>
+</body>
+</html>
