@@ -7,9 +7,17 @@ from typing import Callable
 
 from .keys import _PH, placeholders_ok, protect, unprotect
 
-_ORDINAL = re.compile(r"(\{\d+\})e\b")  # "{0}e" alone is read as a typo by the engines, "{0}ème" is not
+_ORDINAL = re.compile(r"(\{\d+\})(?:e|er|re)\b")  # "{0}e" alone is read as a typo by the engines, "{0}ème" is not
+
+_LET = re.compile(r"\bSoi(?:en)?t (?=\{\d+\}(?:[.,;:]| ?$))")  # "Soit {0}." is read as "either", not "let"
+_EXERCISE = re.compile(r"\bex\. ?(?=\{\d+\})")  # "ex. {0}" is read as "e.g.", not "exercise"
 
 log = logging.getLogger("polyglot.worker")
+
+
+def _french(key: str) -> str:
+    """Reword what the engines misread."""
+    return _EXERCISE.sub("exercice ", _LET.sub("On considère ", _ORDINAL.sub(r"\1ème", key)))
 
 
 class Worker:
@@ -74,7 +82,7 @@ class Worker:
     async def _translate(self, engine, lang: str, source: str, batch: list[str]) -> int | None:
         """Translate and save one batch; None if the engine failed (it is then backed off)."""
         names = self.store.names()
-        sent = [protect(_ORDINAL.sub(r"\1ème", k) if source == "fr" else k, names) for k in batch]
+        sent = [protect(_french(k) if source == "fr" else k, names) for k in batch]
         try:
             result = await engine.translate([t for t, _ in sent], lang, source)
         except Exception as exc:  # rate limit or network: back off this engine
@@ -88,8 +96,9 @@ class Worker:
                   for k, (_, used), v in zip(batch, sent, result)]
         good = {k: v.strip() for k, v in zip(batch, result) if v and placeholders_ok(k, v)}
         bad = [k for k in batch if k not in good]
-        self.dropped += len(bad)
-        self.store.drop(lang, bad)
+        if engine is self.engines[0]:  # a fallback returning nothing is no proof the string cannot be translated
+            self.dropped += len(bad)
+            self.store.drop(lang, bad)
         self.store.save(lang, good)
         self.translated += len(good)
         return len(good)

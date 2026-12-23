@@ -82,10 +82,10 @@ def make_app(store, sites, langs, base_url=None, worker=None, connector_factory=
     app.on_startup.append(on_startup)
     app.on_cleanup.append(on_cleanup)
 
-    def private(request, site) -> bool:
-        if request.method != "GET" or "Authorization" in request.headers or not site.queue:
+    def private(request, site, path) -> bool:
+        if "Authorization" in request.headers or not site.queue:
             return True
-        return any(c in request.cookies for c in site.private_cookies)
+        return any(c in request.cookies for c in site.private_cookies) and not site.is_public(path)
 
     def cookie(resp, lang):
         resp.set_cookie("lang", lang, max_age=31536000, path="/", samesite="Lax", secure=True)
@@ -145,7 +145,7 @@ def make_app(store, sites, langs, base_url=None, worker=None, connector_factory=
             name = site.name_of(tail)
             page = protect_links(page, site.name_of) if site.names else page
             new, missing = translate(page, lambda k: store.lookup(lang, k), lang, prefix, name)
-            if missing and not private(request, site) and store.queued() < QUEUE_MAX:
+            if missing and request.method == "GET" and not private(request, site, tail) and store.queued() < QUEUE_MAX:
                 store.enqueue(lang, missing, host)
                 if worker:
                     await worker.now(lang, site.source, missing)
@@ -203,12 +203,12 @@ def make_app(store, sites, langs, base_url=None, worker=None, connector_factory=
         site = sites.get(request.host.split(":")[0])
         if lang not in langs or not site or not isinstance(texts, list):
             return web.json_response({"error": "bad request"}, status=400)
-        name = site.name_of(str(data.get("path") or ""))
+        path = str(data.get("path") or "")
+        name = site.name_of(path)
         pairs = [normalise(str(text), name) for text in texts[:LOOKUP_MAX]]
         missing = [k for k, _ in pairs if WORD.search(k) and store.lookup(lang, k) is None
                    and not store.is_translation(lang, k)]
-        private_req = "Authorization" in request.headers or any(c in request.cookies for c in site.private_cookies)
-        if missing and site.queue and not private_req and lang != site.source and store.queued() < QUEUE_MAX:
+        if missing and not private(request, site, path) and lang != site.source and store.queued() < QUEUE_MAX:
             store.enqueue(lang, missing, site.host)
             if worker:
                 await worker.now(lang, site.source, missing)

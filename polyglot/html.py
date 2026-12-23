@@ -8,7 +8,7 @@ import re
 from typing import Callable
 from urllib.parse import urljoin
 
-from .keys import denormalise, is_name, normalise
+from .keys import MATH, denormalise, is_name, normalise, ordinal_suffix
 
 Lookup = Callable[[str], "str | None"]
 
@@ -17,7 +17,7 @@ _RAW = ("script", "style", "code", "pre", "kbd", "samp", "textarea", "svg", "mat
 _OPEN = re.compile(r"<!--|<(%s)\b[^>]*>|<([a-zA-Z][\w-]*)\b[^>]*?(?:\stranslate=\"no\"|\sclass=\"[^\"]*\bnotranslate\b[^\"]*\")[^>]*>"
                    % "|".join(_RAW), re.I)
 # \A and \Z: a piece starts or ends at a notranslate element, with text touching it
-_TEXT = re.compile(r"(?:(?<=>)|\A)([^<]+)(?=<|\Z)")
+_TEXT = re.compile(r"(?:(?<=>)|\A)((?:[^<]|<(?![a-zA-Z/!?]))+)(?=<|\Z)")
 _ORDINAL = re.compile(r"(\d+)(?:er|re|e)")
 _ATTR = re.compile(r'(\s(?:alt|title|placeholder|aria-label)=")([^"]+)(")')
 _META = re.compile(r'(<meta\s+(?:name|property)="(?:description|og:title|og:description|twitter:title|twitter:description)"'
@@ -71,6 +71,16 @@ def _close(page: str, tag: str, start: int) -> int:
     return len(page)
 
 
+def _sentences(text: str) -> list[str]:
+    """Split at sentence ends, never inside a LaTeX formula."""
+    math, out, pos = [m.span() for m in MATH.finditer(text)], [], 0
+    for m in _SENTENCE.finditer(text):
+        if not any(a < m.start() < b for a, b in math):
+            out.append(text[pos:m.start()])
+            pos = m.end()
+    return [x for x in [*out, text[pos:]] if x]
+
+
 def _texts(part: str):
     yield from (m.group(1) for m in _TEXT.finditer(part))
     yield from (m.group(2) for m in _ATTR.finditer(part))
@@ -109,7 +119,7 @@ def translate(page: str, lookup: Lookup, lang: str, prefix: str | None,
             return None
         if len(key) > LONG:
             # long paragraph: one key per sentence, shown once every sentence is known
-            pieces = [x for x in _SENTENCE.split(" ".join(raw.split())) if x]
+            pieces = _sentences(" ".join(raw.split()))
             if len(pieces) > 1:
                 done = [tr(x) for x in pieces]
                 return None if any(d is None and _WORD.search(x) for d, x in zip(done, pieces)) \
@@ -167,7 +177,7 @@ def translate(page: str, lookup: Lookup, lang: str, prefix: str | None,
 def _ordinal(n: str, lang: str) -> str | None:
     """A lone French ordinal (table cell "129e") has no word to translate."""
     if lang == "en":
-        return n + ("th" if n[-2:] in ("11", "12", "13") else {"1": "st", "2": "nd", "3": "rd"}.get(n[-1], "th"))
+        return n + ordinal_suffix(n)
     return {"zh": f"第{n}", "ru": f"{n}-е"}.get(lang)
 
 

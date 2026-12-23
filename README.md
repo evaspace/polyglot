@@ -28,6 +28,9 @@ visitor -> Caddy -> /en/page -> polyglot -> https://<host>/page (back through Ca
   `translate="no"` or class `notranslate`, input values (except submit/button), and every term in `glossary.txt`.
 - **Numbers** are replaced by `{0}`, `{1}`… in dictionary keys, so "Né 1 234 fois en 1990" and "Né 56 fois en 2001"
   share one translation.
+- **LaTeX** (`$…$`, `$$…$$`, `\(…\)`, `\[…\]`) is one placeholder too: the engine never sees a formula. Text inside a
+  formula (`\text{si}`) therefore stays in the source language. When KaTeX cuts a sentence around its formulas,
+  `client.js` puts the sentence back together, translates it whole and moves the rendered formulas to their new place.
 - **Names:** `names` in `sites.toml` is a regex on the path (tonprenom: `/prenom/marie/`, `/#marie`). The name the page
   is about also becomes a placeholder: "Marie dans le monde" and "Pierre dans le monde" share one translation, and the
   name is never translated. Links whose whole text is the name of their URL get `translate="no"`.
@@ -45,6 +48,9 @@ visitor -> Caddy -> /en/page -> polyglot -> https://<host>/page (back through Ca
   not added: Google treats the `Link` header and the sitemap as equivalent, and it would mean editing 20 apps.
 - **Privacy:** strings are sent to the translator only from anonymous GET requests (no `Authorization`, none of the
   site's `private_cookies`), max 500 characters, never strings with an email or phone number.
+  Exception: `public_paths` in `sites.toml` lists the pages of a site that need a login but show only site content
+  (epitadoomscrolling exercises); their strings are sent even when logged in. Before adding a path, mark every username
+  or personal text on it `translate="no"`. `/` matches the home page only, `/x` matches `/x` and `/x/…`.
 
 ## Translation engine (free, 0 €)
 
@@ -78,6 +84,9 @@ Check what is still in French on the translated pages: `.venv/bin/python tools/c
 (reads each sitemap; exit 1 if French text is found). Texts over 480 characters are translated sentence by sentence
 (each sentence is a key; the paragraph switches once all are known). Pages nobody visited yet (blog articles):
 `.venv/bin/python tools/warm.py [HOST…] --prefix /blog/` requests every translated version once, 1 per second.
+
+Pages behind a login cannot be warmed: `.venv/bin/python tools/seed_json.py HOST FILE.json…` queues every text of JSON
+files (HTML as shown on the pages), after new content for instance. The worker translates about 1000 strings per minute.
 
 ## Develop and deploy
 

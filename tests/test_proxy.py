@@ -246,3 +246,19 @@ async def test_upstream_cookies_never_replayed_to_other_visitors(aiohttp_client,
     client.session.cookie_jar.clear()  # another visitor, no cookies
     await get(client, "/en/page")
     assert "Cookie" not in client.upstream.seen[-1]
+
+
+async def test_public_path_queues_even_when_logged_in(aiohttp_client, upstream, store, tmp_path):
+    toml = tmp_path / "public.toml"
+    toml.write_text(f'["{HOST}"]\nsource = "fr"\nprivate_cookies = ["session"]\npublic_paths = ["/", "/page"]\n')
+    app = make_app(store, Sites(str(toml)), ["en", "zh"],
+                   base_url=lambda host: str(upstream.make_url("")).rstrip("/"), worker=None)
+    client = await aiohttp_client(app)
+    headers = {"Host": HOST, "Cookie": "session=abc"}
+    await client.get("/zh/boom", headers=headers)
+    assert store.pending("zh", 10) == []
+    await client.get("/zh/page?n=2", headers=headers)
+    assert "Accueil" in store.pending("zh", 10)
+    for path, queued in (("/compte", False), ("/page/3?n=1", True)):
+        await client.post("/_polyglot/lookup", json={"lang": "zh", "texts": ["Texte " + path], "path": path}, headers=headers)
+        assert any(k.startswith("Texte " + path[:5]) for k in store.pending("zh", 10)) is queued

@@ -1,6 +1,7 @@
 """Translation dictionary (SQLite) + queue of strings waiting for machine translation.
 
 Lookup order: overrides/<lang>.json (hand fixes, in git) > database > glossary (never-translate terms)."""
+import itertools
 import json
 import re
 import sqlite3
@@ -16,6 +17,12 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS tr (lang TEXT, key TEXT, value TEXT, origin TEXT, updated REAL, PRIMARY KEY (lang, key));
 CREATE TABLE IF NOT EXISTS queue (lang TEXT, key TEXT, site TEXT, hits INTEGER, first_seen REAL, PRIMARY KEY (lang, key));
 """
+
+
+def canonical(value: str) -> str:
+    """The key this translation gets when a page sends it back: single spaces, placeholders in order."""
+    count = itertools.count()
+    return _PH.sub(lambda m: "{%d}" % next(count), " ".join(value.split()))
 
 
 class Store:
@@ -72,7 +79,8 @@ class Store:
         """True if text is already a translated value (a client sending back translated text)."""
         values = self._values.get(lang)
         if values is None:
-            values = self._values[lang] = set(self._table(lang).values()) | set(self._overrides(lang).values())
+            values = self._values[lang] = {canonical(v) for v in (*self._table(lang).values(),
+                                                                   *self._overrides(lang).values())}
         return text in values
 
     def queued(self) -> int:
@@ -116,7 +124,7 @@ class Store:
             rows = dict(self.db.execute(f"SELECT key, value FROM tr WHERE lang=? AND key IN ({marks})", (lang, *pairs)))
             self._cache[lang].update(rows)
             if lang in self._values:
-                self._values[lang].update(rows.values())
+                self._values[lang].update(map(canonical, rows.values()))
 
     def import_json(self, lang: str, path: str, origin: str = "human") -> int:
         """Seed from a {source: translation} file; entries whose key holds numbers are skipped."""

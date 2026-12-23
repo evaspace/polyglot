@@ -108,3 +108,21 @@ async def test_now_gives_up_and_keeps_the_queue(store):
     w = make(store, [Slow()], [])
     await w.now("en", "fr", ["Bonjour"], timeout=0.05)
     assert store.pending("en", 9) == ["Bonjour"] and w.waiting == 0
+
+
+async def test_soit_before_a_formula_is_sent_as_on_considere(store):
+    store.enqueue("en", ["Soit {0}. Justifier.", "Soit {0} % de plus", "TD, ex. {0}"], "s")
+    engine = FakeEngine()
+    await make(store, [engine], ["en"]).step()
+    assert set(engine.calls[0][0]) == {"On considère {0}. Justifier.", "Soit {0} % de plus", "TD, exercice {0}"}
+    assert store.lookup("en", "Soit {0}. Justifier.") is not None
+
+
+async def test_empty_answer_of_a_fallback_keeps_the_string_queued(store):
+    class Empty(FakeEngine):
+        async def translate(self, texts, lang, source):
+            return [""] * len(texts)
+    store.enqueue("en", ["Bonjour"], "s")
+    w = make(store, [FakeEngine(fail=9), Empty()], ["en"])
+    await w.step()
+    assert store.pending("en", 9) == ["Bonjour"] and w.dropped == 0

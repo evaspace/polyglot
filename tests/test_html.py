@@ -129,3 +129,14 @@ def test_lone_ordinals():
     assert translate(page, lambda k: None, "en", None)[0] == "<td>1st</td><td>2nd</td><td>13th</td><td>22nd</td>"
     assert translate("<td>8e</td>", lambda k: None, "zh", None)[0] == "<td>第8</td>"
     assert translate("<td>8e</td>", lambda k: None, "ru", None)[0] == "<td>8-е</td>"
+
+
+def test_raw_lower_than_in_a_formula_does_not_cut_the_sentence():
+    page, missing = translate("<p>Si $a < b$ alors <b>oui</b></p>", {"Si {0} alors": "If {0} then"}.get, "en", None)
+    assert page == "<p>If $a &lt; b$ then <b>oui</b></p>" and missing == ["oui"]
+
+
+def test_long_text_is_never_split_inside_a_formula():
+    raw = "Soit $E = a ; b$ donné. " + "Une phrase assez longue pour depasser. " * 13
+    _, missing = translate(f"<p>{raw}</p>", lambda k: None, "en", None)
+    assert missing == ["Soit {0} donné.", "Une phrase assez longue pour depasser."]

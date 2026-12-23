@@ -48,3 +48,20 @@ def test_page_name_becomes_a_placeholder():
     assert normalise("une rose rouge", "rose") == ("une rose rouge", [])       # a word, not the name
     assert normalise("Le plus donné", "le") == ("Le plus donné", [])           # common French word
     assert is_name("Chloé", "chloe") and not is_name("Chloé et Léa", "chloe")
+
+
+def test_latex_is_one_placeholder():
+    key, values = normalise(r"Soit $x\in\mathbb R$. $x>3 \Rightarrow x^{2}>9$ ? Justifier en 2 lignes.")
+    assert key == "Soit {0}. {1} ? Justifier en {2} lignes."
+    assert values == [r"$x\in\mathbb R$", r"$x>3 \Rightarrow x^{2}>9$", "2"]
+    assert normalise(r"$$\frac{1}{2}$$ et \(a_1\)")[0] == "{0} et {1}"
+
+
+def test_prices_are_not_latex():
+    assert normalise("5$/mois ou 10$ par an")[0] == "{0}$/mois ou {1}$ par an"
+    assert normalise("entre $5 et $10")[0] == "entre ${0} et ${1}"
+
+
+def test_english_ordinals_follow_the_number():
+    assert [denormalise("{0}th year", [n]) for n in ("1", "2", "3", "4", "12", "22")] == \
+        ["1st year", "2nd year", "3rd year", "4th year", "12th year", "22nd year"]

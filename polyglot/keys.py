@@ -3,8 +3,10 @@ import html
 import re
 import unicodedata
 
-_NUM = re.compile(r"\d[\d\s.,]*\d|\d")
+MATH = re.compile(r"\$\$.+?\$\$|(?<![\w$\\])\$(?=\S)[^$]*?[^\s$\\]\$|\\\(.+?\\\)|\\\[.+?\\\]", re.S)
+_NUM = re.compile(MATH.pattern + r"|\d[\d\s.,]*\d|\d", re.S)
 _PH = re.compile(r"\{(\d+)\}")
+_TH = re.compile(r"\b(\d+)(?:st|nd|rd|th)\b")  # "{0}th year" with 2: "2nd year"
 
 
 # French words that are also somebody's name: never taken for the page's name.
@@ -33,7 +35,7 @@ def is_name(text: str, name: str) -> bool:
 
 
 def normalise(text: str, name: str | None = None) -> tuple[str, list[str]]:
-    """Unescape entities, collapse whitespace, replace digit groups (and name) by numbered placeholders."""
+    """Unescape entities, collapse whitespace, replace LaTeX formulas, digit groups (and name) by numbered placeholders."""
     text = " ".join(html.unescape(text).split())
     numbers: list[str] = []
 
@@ -56,7 +58,11 @@ def denormalise(template: str, numbers: list[str]) -> str | None:
     found = _PH.findall(template)
     if sorted(map(int, found)) != list(range(len(numbers))):
         return None
-    return _PH.sub(lambda m: numbers[int(m.group(1))], template)
+    return _TH.sub(lambda m: m.group(1) + ordinal_suffix(m.group(1)), _PH.sub(lambda m: numbers[int(m.group(1))], template))
+
+
+def ordinal_suffix(n: str) -> str:
+    return "th" if n[-2:] in ("11", "12", "13") else {"1": "st", "2": "nd", "3": "rd"}.get(n[-1], "th")
 
 
 def placeholders_ok(key: str, value: str) -> bool:
