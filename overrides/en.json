@@ -40,5 +40,12 @@
   "{0}er partiel : nœuds, mailles, résistance équivalente": "{0}th partial: nodes, meshes, equivalent resistance",
   "Fiche du chapitre : {0}er partiel : nœuds, mailles, résistance équivalente": "Chapter sheet: {0}th partial: nodes, meshes, equivalent resistance",
   "Outils d'analyse de circuits · {0}er partiel : nœuds, mailles, résistance équivalente": "Circuit analysis tools · {0}th partial: nodes, meshes, equivalent resistance",
-  "% de toutes les formules de « {0}er partiel : nœuds, mailles, résistance équivalente » réussies": "% of all “{0}th partial: nodes, meshes, equivalent resistance” formulas passed"
+  "% de toutes les formules de « {0}er partiel : nœuds, mailles, résistance équivalente » réussies": "% of all “{0}th partial: nodes, meshes, equivalent resistance” formulas passed",
+  "Les voitures qui partent sous leur cote": "Cars that sell below market value",
+  "Cote": "Market value",
+  "Mise à prix": "Starting price",
+  "Ne pas dépasser": "Do not exceed",
+  "Enchère en cours": "Current bid",
+  "Prix probable": "Likely price",
+  "Le bout de la ligne est la cote": "The end of the line is the market value"
 }

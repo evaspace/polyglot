@@ -111,3 +111,11 @@ exclude = ["/api", "/_next", "/blog"]
 ["playlistdl.pierref.eu"]
 source = "en"
 exclude = ["/api"]
+
+["saisies.pierref.eu"]
+source = "fr"
+exclude = ["/data.json", "/prix-objets.json", "/modele.json", "/marche.json", "/affaires.json", "/api/", "/flux.xml", "/agenda.ics"]
+
+["yourcar.pierref.eu"]
+source = "en"
+exclude = ["/data"]
