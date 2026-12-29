@@ -2,6 +2,7 @@
 (function () {
   var lang = document.documentElement.lang;
   if (!lang || !window.MutationObserver || !window.fetch) return;
+  var known = [lang].concat(Array.from(document.querySelectorAll("link[hreflang]")).map(function (l) { return l.hreflang; }));
   var SKIP = "script,style,code,pre,kbd,samp,textarea,svg,math,noscript,.katex,[translate=no],.notranslate";
   var WORD = /[^\W\d_]{2}/u;
   var done = new WeakMap(); // node -> text we wrote, so our own writes are ignored
@@ -84,7 +85,7 @@
     var prefix = "/" + lang;
     [root].concat(Array.from(root.querySelectorAll("a[href^='/']"))).forEach(function (a) {
       var h = a.tagName === "A" && a.getAttribute("href");
-      if (!h || h.charAt(0) !== "/" || h.charAt(1) === "/" || /^\/(en|zh|ru|fr)(\/|$)/.test(h)) return;
+      if (!h || h.charAt(0) !== "/" || h.charAt(1) === "/" || known.indexOf(h.split(/[\/?#]/)[1]) >= 0) return;
       if (h.split(/[?#]/)[0].split("/").pop().indexOf(".") >= 0) return;
       a.setAttribute("href", prefix + h);
     });

@@ -1,3 +1,29 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "polyglot-proxy"
+version = "0.2.0"
+description = "Reverse proxy that serves existing websites in other languages without changing them, with free translation engines"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Morgan Pierrefeu" }]
+requires-python = ">=3.11"
+dependencies = ["aiohttp>=3.10"]
+
+[project.scripts]
+polyglot = "polyglot.proxy:main"
+
+[project.urls]
+Homepage = "https://github.com/evaspace/polyglot"
+
+[tool.setuptools]
+packages = ["polyglot"]
+
+[tool.setuptools.package-data]
+polyglot = ["static/*"]
+
 [tool.pytest.ini_options]
 pythonpath = ["."]
 asyncio_mode = "auto"

@@ -1,8 +1,9 @@
-"""polyglot: translating reverse proxy for every *.pierref.eu site.
+"""polyglot: translating reverse proxy.
 
 Caddy sends /<lang>/<path> here. We fetch https://<host>/<path> back through Caddy (header X-Polyglot: 1
 stops the loop), translate HTML with the shared dictionary and stream everything else unchanged.
 Unknown strings are served in the source language and queued for the background worker."""
+import argparse
 import asyncio
 import html as htmllib
 import logging
@@ -278,7 +279,50 @@ def make_app(store, sites, langs, base_url=None, worker=None, connector_factory=
     return app
 
 
-def main():
+def try_site(args):
+    """One site, no configuration: translated pages on this computer, everything else redirected to the site."""
+    from .engine import ENGINES
+    from .sites import OneSite
+    from .store import Store
+    from .worker import Worker
+
+    upstream = args.site.rstrip("/") if "://" in args.site else "https://" + args.site.rstrip("/")
+    langs = [code for code in args.langs.split(",") if code != args.source]
+    data = Path(args.data)
+    data.mkdir(parents=True, exist_ok=True)
+    store = Store(str(data / "polyglot.db"), str(data / "overrides"), str(data / "glossary.txt"))
+    sites = OneSite(args.source)
+    app = make_app(store, sites, langs, base_url=lambda host: upstream,
+                   worker=Worker(store, [cls() for cls in ENGINES], langs, sites.source_of))
+    add_fallback(app, upstream, langs[0])
+    for code in langs:
+        print(f"http://localhost:{args.port}/{code}/", flush=True)
+    web.run_app(app, host="127.0.0.1", port=args.port, access_log=None, print=None)
+
+
+def add_fallback(app, upstream, lang):
+    async def fallback(request):
+        raise web.HTTPFound(f"/{lang}/" if request.path == "/" else upstream + request.path_qs)
+
+    app.router.add_route("*", "/{path:.*}", fallback)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="polyglot", description="Serve an existing website in other languages.")
+    parser.add_argument("site", nargs="?", help="address of one site to try; without it, serve the sites of sites.toml")
+    parser.add_argument("--source", default="en", help="language the site is written in (default: %(default)s)")
+    parser.add_argument("--langs", default="fr,es,de", help="languages to add (default: %(default)s)")
+    parser.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8090")))
+    parser.add_argument("--data", default="polyglot-data", help="folder of the stored translations (default: %(default)s)")
+    args = parser.parse_args(argv)
+    if args.site:
+        if not re.fullmatch(r"[a-z]{2}(,[a-z]{2})*", args.langs) or set(args.langs.split(",")) <= {args.source}:
+            parser.error("--langs takes two-letter codes other than --source, for example fr,es")
+        return try_site(args)
+    serve(args.port)
+
+
+def serve(port):
     from .engine import ENGINES
     from .sites import Sites
     from .store import Store
@@ -295,7 +339,7 @@ def main():
     caddy = os.environ.get("POLYGLOT_CADDY", "caddy_server")
     app = make_app(store, sites, langs, worker=worker,
                    connector_factory=lambda: aiohttp.TCPConnector(resolver=CaddyResolver(caddy), limit=100))
-    web.run_app(app, host="0.0.0.0", port=int(os.environ.get("PORT", "8090")), access_log=None)
+    web.run_app(app, host="0.0.0.0", port=port, access_log=None)
 
 
 if __name__ == "__main__":

@@ -262,3 +262,17 @@ async def test_public_path_queues_even_when_logged_in(aiohttp_client, upstream, 
     for path, queued in (("/compte", False), ("/page/3?n=1", True)):
         await client.post("/_polyglot/lookup", json={"lang": "zh", "texts": ["Texte " + path], "path": path}, headers=headers)
         assert any(k.startswith("Texte " + path[:5]) for k in store.pending("zh", 10)) is queued
+
+
+async def test_one_site_without_configuration(aiohttp_client, upstream, store):
+    from polyglot.proxy import add_fallback
+    from polyglot.sites import OneSite
+    base = str(upstream.make_url("")).rstrip("/")
+    app = make_app(store, OneSite("fr"), ["en", "de"], base_url=lambda host: base)
+    add_fallback(app, base, "en")
+    c = await aiohttp_client(app)
+    r = await c.get("/en/page")
+    assert r.status == 200 and "<p>Hello</p>" in await r.text()
+    assert (await c.get("/", allow_redirects=False)).headers["Location"] == "/en/"
+    assert (await c.get("/i.png?v=1", allow_redirects=False)).headers["Location"] == base + "/i.png?v=1"
+    assert (await c.get("/_polyglot/client.js")).status == 200

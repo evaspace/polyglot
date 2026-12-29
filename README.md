@@ -7,9 +7,23 @@ so each string is translated once.
 
 <img src="docs/sample.png" width="820" alt="The home page of fusee.pierref.eu in French on the left, and the same page served by polyglot at /zh/ on the right: title, paragraph, buttons, menu and photo credit in Chinese, layout and photo unchanged, the EN language link left as is">
 
+## Try it on any site
+
+One command, no account and no configuration, with [uv](https://docs.astral.sh/uv/):
+
+```bash
+uvx --from git+https://github.com/evaspace/polyglot polyglot https://example.com --source en --langs fr,es,de
+```
+
+Open http://localhost:8090/fr/. The first view of a page waits up to 3 seconds for its translation. This is a preview on your
+computer: images and scripts come from the original site, and links written with the full address of the site leave the
+preview. The languages are two-letter codes. The texts of the pages you open are sent to the translation engines below.
+
+## Put it in front of your sites
+
 It runs in front of the 20 or so sites of [pierref.eu](https://pierref.eu), by [Morgan Pierrefeu](https://morgan.pierref.eu).
 The documentation below describes that setup (Caddy, Docker Compose); for your own sites, list them in `sites.toml`,
-run `python -m polyglot.proxy` (port 8090, `POLYGLOT_ROOT` = this folder) and send `/en/*`, `/zh/*`, `/ru/*` to it
+run `python -m polyglot.proxy` (port 8090, languages in `POLYGLOT_LANGS`, `POLYGLOT_ROOT` = this folder) and send `/en/*`, `/zh/*`, `/ru/*` to it
 from your web server, as the Caddy snippet [docs/Caddyfile.i18n](docs/Caddyfile.i18n) does (it also redirects first visits to the browser language).
 
 ## How it works

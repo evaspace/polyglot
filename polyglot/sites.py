@@ -48,3 +48,16 @@ class Sites:
     def source_of(self, host: str) -> str:
         site = self.get(host)
         return site.source if site else "fr"
+
+
+class OneSite:
+    """Every host is the same site: used to try polyglot without sites.toml."""
+
+    def __init__(self, source: str):
+        self.source = source
+
+    def get(self, host: str) -> Site:
+        return Site(host, self.source)
+
+    def source_of(self, host: str) -> str:
+        return self.source
